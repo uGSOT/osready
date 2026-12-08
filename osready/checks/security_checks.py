@@ -30,6 +30,14 @@ SECRET_PATTERNS = [
         "Hardcoded API/secret key",
         re.compile(r"(?i)(api|secret)_?key\s*=\s*['\"][A-Za-z0-9_\-]{16,}['\"]"),
     ),
+    (
+        "Private key block",
+        # PEM boundary headers only appear in actual key blocks rather than generic
+        # variable names or assignments (like api_key = ...), keeping false positives low.
+        re.compile(
+            r"-----BEGIN (?:(?:RSA|OPENSSH|EC|DSA|ENCRYPTED) )?PRIVATE KEY-----"
+        ),
+    ),
 ]
 
 
