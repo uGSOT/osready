@@ -17,6 +17,7 @@ import sys
 
 from osready.checks import run_all_checks
 from osready.fixes.fix_contributing import fix_missing_contributing
+from osready.reports.json_report import print_json_report
 from osready.reports.scorer import has_blocking_failure
 from osready.reports.terminal_report import print_report
 
@@ -34,6 +35,11 @@ def main():
     check_parser.add_argument(
         "path", nargs="?", default=".", help="Path to the repo (default: current folder)"
     )
+    check_parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Output check results as JSON instead of human-readable text.",
+    )
 
     fix_parser = subparsers.add_parser(
         "fix", help="Auto-generate simple missing files (currently: CONTRIBUTING.md)."
@@ -46,7 +52,10 @@ def main():
 
     if args.command == "check":
         results = run_all_checks(args.path)
-        print_report(results)
+        if args.json:
+            print_json_report(results)
+        else:
+            print_report(results)
         # Non-zero exit code if a high-severity check failed. This is
         # what lets osready eventually be wired into a pre-push hook
         # or CI job — see ISSUES.md.
